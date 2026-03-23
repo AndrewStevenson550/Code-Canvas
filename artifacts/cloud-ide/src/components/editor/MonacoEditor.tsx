@@ -31,9 +31,9 @@ export function MonacoEditor({ path }: { path: string }) {
     }
   }, [monaco]);
 
-  const handleMount = (editor: any) => {
+  const handleMount = (editor: any, monacoInstance: any) => {
     editorRef.current = editor;
-    editor.addCommand(monaco!.KeyMod.CtrlCmd | monaco!.KeyCode.KeyS, () => {
+    editor.addCommand(monacoInstance.KeyMod.CtrlCmd | monacoInstance.KeyCode.KeyS, () => {
       const content = editor.getValue();
       write.mutate({ data: { path, content } }, {
         onSuccess: () => setTabDirty(path, false)
