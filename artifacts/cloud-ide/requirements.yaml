@@ -1,0 +1,16 @@
+packages:
+  "zustand": "State management for IDE tabs, panels, and layout"
+  "@monaco-editor/react": "Code editor component"
+  "@xterm/xterm": "Terminal rendering"
+  "@xterm/addon-fit": "Terminal resize responsiveness"
+  "clsx": "Utility for merging classes"
+  "tailwind-merge": "Utility for Tailwind classes"
+  "framer-motion": "Animations and smooth transitions"
+  "date-fns": "Date formatting for git logs"
+
+images: []
+
+notes:
+  - "The Replit API client (@workspace/api-client-react) is used for all backend operations."
+  - "WebSocket protocol automatically shifts to 'wss:' if served over https."
+  - "The XTerm wrapper attaches to the div ref directly and manages connection lifecycle."

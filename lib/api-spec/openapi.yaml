@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Cloud IDE API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: files
+    description: File system operations
+  - name: git
+    description: Git operations
+  - name: terminal
+    description: Terminal session operations
 paths:
   /healthz:
     get:
@@ -24,6 +29,329 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /files/tree:
+    get:
+      operationId: getFileTree
+      tags: [files]
+      summary: Get file tree
+      parameters:
+        - name: path
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: File tree
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileTree"
+
+  /files/read:
+    get:
+      operationId: readFile
+      tags: [files]
+      summary: Read file content
+      parameters:
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: File content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FileContent"
+
+  /files/write:
+    post:
+      operationId: writeFile
+      tags: [files]
+      summary: Write file content
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WriteFileRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /files/delete:
+    delete:
+      operationId: deleteFile
+      tags: [files]
+      summary: Delete file or directory
+      parameters:
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /files/mkdir:
+    post:
+      operationId: createDirectory
+      tags: [files]
+      summary: Create directory
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDirectoryRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /files/rename:
+    post:
+      operationId: renameFile
+      tags: [files]
+      summary: Rename or move file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenameFileRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /git/status:
+    get:
+      operationId: gitStatus
+      tags: [git]
+      summary: Get git status
+      parameters:
+        - name: path
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Git status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitStatus"
+
+  /git/clone:
+    post:
+      operationId: gitClone
+      tags: [git]
+      summary: Clone a git repository
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitCloneRequest"
+      responses:
+        "200":
+          description: Clone result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitOperationResult"
+
+  /git/commit:
+    post:
+      operationId: gitCommit
+      tags: [git]
+      summary: Stage and commit changes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitCommitRequest"
+      responses:
+        "200":
+          description: Commit result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitOperationResult"
+
+  /git/push:
+    post:
+      operationId: gitPush
+      tags: [git]
+      summary: Push changes to remote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitPushRequest"
+      responses:
+        "200":
+          description: Push result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitOperationResult"
+
+  /git/pull:
+    post:
+      operationId: gitPull
+      tags: [git]
+      summary: Pull changes from remote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GitPullRequest"
+      responses:
+        "200":
+          description: Pull result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitOperationResult"
+
+  /git/log:
+    get:
+      operationId: gitLog
+      tags: [git]
+      summary: Get git commit log
+      parameters:
+        - name: path
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Git log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitLog"
+
+  /git/branches:
+    get:
+      operationId: gitBranches
+      tags: [git]
+      summary: Get git branches
+      parameters:
+        - name: path
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Branches list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GitBranches"
+
+  /terminal/create:
+    post:
+      operationId: createTerminal
+      tags: [terminal]
+      summary: Create a new terminal session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTerminalRequest"
+      responses:
+        "200":
+          description: Terminal session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TerminalSession"
+
+  /terminal/execute:
+    post:
+      operationId: executeCommand
+      tags: [terminal]
+      summary: Execute a command in a terminal session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExecuteCommandRequest"
+      responses:
+        "200":
+          description: Command output
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CommandOutput"
+
+  /terminal/sessions:
+    get:
+      operationId: listTerminals
+      tags: [terminal]
+      summary: List active terminal sessions
+      responses:
+        "200":
+          description: Terminal sessions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TerminalSessions"
+
+  /terminal/kill:
+    delete:
+      operationId: killTerminal
+      tags: [terminal]
+      summary: Kill a terminal session
+      parameters:
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +362,269 @@ components:
       required:
         - status
 
+    FileNode:
+      type: object
+      properties:
+        name:
+          type: string
+        path:
+          type: string
+        type:
+          type: string
+          enum: [file, directory]
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileNode"
+      required:
+        - name
+        - path
+        - type
+
+    FileTree:
+      type: object
+      properties:
+        tree:
+          type: array
+          items:
+            $ref: "#/components/schemas/FileNode"
+        rootPath:
+          type: string
+      required:
+        - tree
+        - rootPath
+
+    FileContent:
+      type: object
+      properties:
+        content:
+          type: string
+        path:
+          type: string
+        language:
+          type: string
+      required:
+        - content
+        - path
+
+    WriteFileRequest:
+      type: object
+      properties:
+        path:
+          type: string
+        content:
+          type: string
+      required:
+        - path
+        - content
+
+    CreateDirectoryRequest:
+      type: object
+      properties:
+        path:
+          type: string
+      required:
+        - path
+
+    RenameFileRequest:
+      type: object
+      properties:
+        oldPath:
+          type: string
+        newPath:
+          type: string
+      required:
+        - oldPath
+        - newPath
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    GitStatus:
+      type: object
+      properties:
+        branch:
+          type: string
+        staged:
+          type: array
+          items:
+            type: string
+        unstaged:
+          type: array
+          items:
+            type: string
+        untracked:
+          type: array
+          items:
+            type: string
+        isRepo:
+          type: boolean
+      required:
+        - isRepo
+
+    GitCloneRequest:
+      type: object
+      properties:
+        url:
+          type: string
+        directory:
+          type: string
+        token:
+          type: string
+      required:
+        - url
+
+    GitCommitRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        path:
+          type: string
+        authorName:
+          type: string
+        authorEmail:
+          type: string
+      required:
+        - message
+
+    GitPushRequest:
+      type: object
+      properties:
+        path:
+          type: string
+        token:
+          type: string
+        remote:
+          type: string
+        branch:
+          type: string
+
+    GitPullRequest:
+      type: object
+      properties:
+        path:
+          type: string
+        token:
+          type: string
+        remote:
+          type: string
+        branch:
+          type: string
+
+    GitOperationResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        output:
+          type: string
+        error:
+          type: string
+      required:
+        - success
+
+    GitCommit:
+      type: object
+      properties:
+        hash:
+          type: string
+        message:
+          type: string
+        author:
+          type: string
+        date:
+          type: string
+      required:
+        - hash
+        - message
+        - author
+        - date
+
+    GitLog:
+      type: object
+      properties:
+        commits:
+          type: array
+          items:
+            $ref: "#/components/schemas/GitCommit"
+      required:
+        - commits
+
+    GitBranches:
+      type: object
+      properties:
+        branches:
+          type: array
+          items:
+            type: string
+        current:
+          type: string
+      required:
+        - branches
+
+    CreateTerminalRequest:
+      type: object
+      properties:
+        cwd:
+          type: string
+        shell:
+          type: string
+
+    TerminalSession:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        cwd:
+          type: string
+        shell:
+          type: string
+      required:
+        - sessionId
+        - cwd
+
+    ExecuteCommandRequest:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        command:
+          type: string
+        timeout:
+          type: integer
+      required:
+        - sessionId
+        - command
+
+    CommandOutput:
+      type: object
+      properties:
+        stdout:
+          type: string
+        stderr:
+          type: string
+        exitCode:
+          type: integer
+        sessionId:
+          type: string
+      required:
+        - stdout
+        - exitCode
+
+    TerminalSessions:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: "#/components/schemas/TerminalSession"
+      required:
+        - sessions
