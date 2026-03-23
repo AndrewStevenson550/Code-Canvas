@@ -1,7 +1,19 @@
-import { TerminalSquare, Play, X, Minus, Square } from "lucide-react";
+import { TerminalSquare, Play } from "lucide-react";
+import { useIdeStore } from "@/store/ide-store";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function TopBar() {
+  const { toggleTerminal, isTerminalOpen, addTerminalSession } = useIdeStore();
+
   const menus = ["File", "Edit", "Selection", "View", "Go", "Run", "Terminal", "Help"];
+
+  const handleTerminalClick = () => {
+    if (isTerminalOpen) {
+      toggleTerminal();
+    } else {
+      addTerminalSession();
+    }
+  };
 
   return (
     <div className="h-9 w-full bg-background border-b border-border flex items-center justify-between px-2 select-none shrink-0 z-30">
@@ -30,9 +42,19 @@ export function TopBar() {
         <button className="h-full px-2 text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors">
           <Play className="w-4 h-4" />
         </button>
-        <button className="h-full px-2 text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors">
-          <TerminalSquare className="w-4 h-4" />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={handleTerminalClick}
+              className={`h-full px-2 transition-colors hover:bg-white/5 ${isTerminalOpen ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <TerminalSquare className="w-4 h-4" />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="font-mono text-xs">
+            Toggle Terminal (Ctrl+`)
+          </TooltipContent>
+        </Tooltip>
       </div>
     </div>
   );

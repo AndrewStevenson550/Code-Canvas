@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ActivityBar } from "@/components/layout/ActivityBar";
 import { TopBar } from "@/components/layout/TopBar";
 import { SidePanel } from "@/components/layout/SidePanel";
@@ -8,7 +9,23 @@ import { useIdeStore } from "@/store/ide-store";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 
 export function IdePage() {
-  const { activePanel, isTerminalOpen } = useIdeStore();
+  const { activePanel, isTerminalOpen, toggleTerminal, addTerminalSession } = useIdeStore();
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // Ctrl+` to toggle terminal
+      if ((e.ctrlKey || e.metaKey) && e.key === '`') {
+        e.preventDefault();
+        if (isTerminalOpen) {
+          toggleTerminal();
+        } else {
+          addTerminalSession();
+        }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [isTerminalOpen, toggleTerminal, addTerminalSession]);
 
   return (
     <div className="flex h-screen w-screen flex-col bg-background text-foreground overflow-hidden">

@@ -35,18 +35,23 @@ export function FileTree() {
   const handleAction = async () => {
     try {
       if (dialog.type === 'new-file') {
-        const path = dialog.targetPath ? `${dialog.targetPath}/${dialog.newName}` : dialog.newName;
-        await writeFile.mutateAsync({ data: { path, content: '' } });
+        const filePath = dialog.targetPath ? `${dialog.targetPath}/${dialog.newName}` : dialog.newName;
+        await writeFile.mutateAsync({ data: { path: filePath, content: '' } });
+        invalidate();
+        // Auto-open the new file in a tab
+        openFile(filePath, dialog.newName);
       } else if (dialog.type === 'new-folder') {
-        const path = dialog.targetPath ? `${dialog.targetPath}/${dialog.newName}` : dialog.newName;
-        await createDir.mutateAsync({ data: { path } });
+        const dirPath = dialog.targetPath ? `${dialog.targetPath}/${dialog.newName}` : dialog.newName;
+        await createDir.mutateAsync({ data: { path: dirPath } });
+        invalidate();
       } else if (dialog.type === 'rename') {
         const newPath = dialog.targetPath.substring(0, dialog.targetPath.lastIndexOf('/') + 1) + dialog.newName;
         await renameFile.mutateAsync({ data: { oldPath: dialog.targetPath, newPath } });
+        invalidate();
       } else if (dialog.type === 'delete') {
         await deleteFile.mutateAsync({ params: { path: dialog.targetPath } });
+        invalidate();
       }
-      invalidate();
       setDialog({ isOpen: false, type: null, targetPath: '', newName: '' });
     } catch (e) {
       console.error("Action failed:", e);
