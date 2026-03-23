@@ -71,8 +71,24 @@ export function FileTree() {
 
   return (
     <div className="w-full h-full flex flex-col bg-sidebar/50">
-      <div className="h-9 flex items-center px-4 font-semibold text-xs tracking-wider text-muted-foreground uppercase shrink-0">
-        EXPLORER
+      <div className="h-9 flex items-center justify-between px-3 shrink-0 group">
+        <span className="font-semibold text-xs tracking-wider text-muted-foreground uppercase">EXPLORER</span>
+        <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button
+            onClick={() => openDialog('new-file', '')}
+            title="New File"
+            className="p-1 rounded hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <FilePlus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => openDialog('new-folder', '')}
+            title="New Folder"
+            className="p-1 rounded hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <FolderPlus className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
       <div className="flex-1 overflow-y-auto overflow-x-hidden">
         <ContextMenu>

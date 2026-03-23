@@ -95,6 +95,15 @@ export function XTermWrapper({ sessionId }: { sessionId: string }) {
       }
     });
 
+    // Listen for programmatic run commands from the Play button
+    const handleRunCommand = (e: Event) => {
+      const cmd = (e as CustomEvent<string>).detail;
+      if (ws.readyState === WebSocket.OPEN && cmd) {
+        ws.send(JSON.stringify({ type: 'input', data: cmd + '\n' }));
+      }
+    };
+    window.addEventListener('ide:run', handleRunCommand);
+
     // Resize terminal when container resizes
     const observer = new ResizeObserver(() => {
       if (fitAddonRef.current) {
@@ -113,6 +122,7 @@ export function XTermWrapper({ sessionId }: { sessionId: string }) {
     return () => {
       clearTimeout(fitTimeout);
       observer.disconnect();
+      window.removeEventListener('ide:run', handleRunCommand);
       ws.close();
       term.dispose();
       termRef.current = null;

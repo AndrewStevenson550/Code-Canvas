@@ -2,18 +2,50 @@ import { TerminalSquare, Play } from "lucide-react";
 import { useIdeStore } from "@/store/ide-store";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
+function getRunCommand(filePath: string): string | null {
+  const name = filePath.split('/').pop() || '';
+  const ext = name.includes('.') ? name.split('.').pop()?.toLowerCase() : '';
+  switch (ext) {
+    case 'js':  return `node "${name}"`;
+    case 'mjs': return `node "${name}"`;
+    case 'ts':  return `npx ts-node "${name}"`;
+    case 'py':  return `python3 "${name}"`;
+    case 'sh':  return `bash "${name}"`;
+    case 'rb':  return `ruby "${name}"`;
+    case 'go':  return `go run "${name}"`;
+    case 'rs':  return `rustc "${name}" && ./"${name.replace('.rs', '')}"`;
+    case 'php': return `php "${name}"`;
+    default:    return null;
+  }
+}
+
 export function TopBar() {
-  const { toggleTerminal, isTerminalOpen, addTerminalSession } = useIdeStore();
+  const { isTerminalOpen, addTerminalSession, activeTabPath } = useIdeStore();
 
   const menus = ["File", "Edit", "Selection", "View", "Go", "Run", "Terminal", "Help"];
 
   const handleTerminalClick = () => {
-    if (isTerminalOpen) {
-      toggleTerminal();
-    } else {
+    addTerminalSession();
+  };
+
+  const handlePlay = () => {
+    if (!activeTabPath) return;
+
+    const cmd = getRunCommand(activeTabPath);
+    if (!cmd) return;
+
+    if (!isTerminalOpen) {
       addTerminalSession();
+      // Small delay to let terminal mount and connect before sending command
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('ide:run', { detail: cmd }));
+      }, 1200);
+    } else {
+      window.dispatchEvent(new CustomEvent('ide:run', { detail: cmd }));
     }
   };
+
+  const canRun = activeTabPath ? getRunCommand(activeTabPath) !== null : false;
 
   return (
     <div className="h-9 w-full bg-background border-b border-border flex items-center justify-between px-2 select-none shrink-0 z-30">
@@ -39,9 +71,25 @@ export function TopBar() {
       </div>
 
       <div className="flex items-center gap-1 h-full">
-        <button className="h-full px-2 text-muted-foreground hover:text-foreground hover:bg-white/5 transition-colors">
-          <Play className="w-4 h-4" />
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={handlePlay}
+              disabled={!canRun}
+              className={`h-full px-2 transition-colors hover:bg-white/5 ${canRun ? "text-green-400 hover:text-green-300" : "text-muted-foreground/40 cursor-not-allowed"}`}
+            >
+              <Play className="w-4 h-4" fill={canRun ? "currentColor" : "none"} />
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom" className="font-mono text-xs">
+            {canRun
+              ? `Run: ${getRunCommand(activeTabPath!)}`
+              : activeTabPath
+              ? "Cannot run this file type"
+              : "Open a file to run it"}
+          </TooltipContent>
+        </Tooltip>
+
         <Tooltip>
           <TooltipTrigger asChild>
             <button
