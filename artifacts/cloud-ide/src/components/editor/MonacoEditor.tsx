@@ -50,6 +50,49 @@ export function MonacoEditor({ path, isActive = true }: { path: string; isActive
     }
   }, [isActive]);
 
+  // Listen for editor commands dispatched from the menu bar
+  useEffect(() => {
+    if (!isActive) return;
+    const handleCmd = (e: Event) => {
+      const cmd = (e as CustomEvent<string>).detail;
+      const editor = editorRef.current;
+      if (!editor) return;
+      switch (cmd) {
+        case 'undo':    editor.trigger('menu', 'undo', null); break;
+        case 'redo':    editor.trigger('menu', 'redo', null); break;
+        case 'cut':     editor.trigger('menu', 'editor.action.clipboardCutAction', null); break;
+        case 'copy':    editor.trigger('menu', 'editor.action.clipboardCopyAction', null); break;
+        case 'paste':   editor.trigger('menu', 'editor.action.clipboardPasteAction', null); break;
+        case 'find':    editor.trigger('menu', 'actions.find', null); break;
+        case 'replace': editor.trigger('menu', 'editor.action.startFindReplaceAction', null); break;
+        case 'selectAll': editor.trigger('menu', 'editor.action.selectAll', null); break;
+        case 'format':  editor.trigger('menu', 'editor.action.formatDocument', null); break;
+        case 'comment': editor.trigger('menu', 'editor.action.commentLine', null); break;
+        case 'fold':    editor.trigger('menu', 'editor.fold', null); break;
+        case 'unfold':  editor.trigger('menu', 'editor.unfold', null); break;
+        case 'expandSelection':      editor.trigger('menu', 'editor.action.smartSelect.expand', null); break;
+        case 'shrinkSelection':      editor.trigger('menu', 'editor.action.smartSelect.shrink', null); break;
+        case 'addCursorAbove':       editor.trigger('menu', 'editor.action.insertCursorAbove', null); break;
+        case 'addCursorBelow':       editor.trigger('menu', 'editor.action.insertCursorBelow', null); break;
+        case 'selectAllOccurrences': editor.trigger('menu', 'editor.action.selectHighlights', null); break;
+        case 'goToLine':       editor.trigger('menu', 'editor.action.gotoLine', null); break;
+        case 'goToDefinition': editor.trigger('menu', 'editor.action.revealDefinition', null); break;
+        case 'goToSymbol':     editor.trigger('menu', 'editor.action.quickOutline', null); break;
+        case 'nextError':      editor.trigger('menu', 'editor.action.marker.next', null); break;
+        case 'prevError':      editor.trigger('menu', 'editor.action.marker.prev', null); break;
+        case 'save': {
+          const content = editor.getValue();
+          write.mutate({ data: { path, content } }, {
+            onSuccess: () => setTabDirty(path, false),
+          });
+          break;
+        }
+      }
+    };
+    window.addEventListener('ide:editor-cmd', handleCmd);
+    return () => window.removeEventListener('ide:editor-cmd', handleCmd);
+  }, [isActive, path, write, setTabDirty]);
+
   const handleMount = (editor: any, monacoInstance: any) => {
     editorRef.current = editor;
 

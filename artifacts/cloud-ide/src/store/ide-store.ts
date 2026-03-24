@@ -21,6 +21,10 @@ interface IdeState {
   activePanel: PanelType;
   setActivePanel: (panel: PanelType) => void;
 
+  // Global dialogs
+  newFileDialogOpen: boolean;
+  setNewFileDialogOpen: (open: boolean) => void;
+
   // Editor tabs
   tabs: Tab[];
   activeTabPath: string | null;
@@ -52,6 +56,9 @@ export const useIdeStore = create<IdeState>((set, get) => ({
   setActivePanel: (panel) => set((s) => ({
     activePanel: s.activePanel === panel ? null : panel,
   })),
+
+  newFileDialogOpen: false,
+  setNewFileDialogOpen: (open) => set({ newFileDialogOpen: open }),
 
   tabs: [],
   activeTabPath: null,

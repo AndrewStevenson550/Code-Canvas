@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ChevronRight, ChevronDown, FileIcon, Folder, FilePlus, FolderPlus, Trash, Edit2 } from 'lucide-react';
 import { useGetFileTree, useCreateDirectory, useWriteFile, useDeleteFile, useRenameFile } from '@workspace/api-client-react';
 import { useIdeStore } from '@/store/ide-store';
@@ -21,9 +21,17 @@ interface DialogState {
 export function FileTree() {
   const { data, isLoading, error } = useGetFileTree();
   const queryClient = useQueryClient();
-  const { openFile, activeTabPath } = useIdeStore();
+  const { openFile, activeTabPath, newFileDialogOpen, setNewFileDialogOpen } = useIdeStore();
   
   const [dialog, setDialog] = useState<DialogState>({ isOpen: false, type: null, targetPath: '', newName: '' });
+
+  // Open new-file dialog when triggered from the menu bar
+  useEffect(() => {
+    if (newFileDialogOpen) {
+      setDialog({ isOpen: true, type: 'new-file', targetPath: '', newName: '' });
+      setNewFileDialogOpen(false);
+    }
+  }, [newFileDialogOpen, setNewFileDialogOpen]);
 
   const createDir = useCreateDirectory();
   const writeFile = useWriteFile();
