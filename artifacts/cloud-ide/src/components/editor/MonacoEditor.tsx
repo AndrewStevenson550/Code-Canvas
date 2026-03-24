@@ -8,7 +8,7 @@ import { Loader2 } from 'lucide-react';
 
 let completionsRegistered = false;
 
-export function MonacoEditor({ path }: { path: string }) {
+export function MonacoEditor({ path, isActive = true }: { path: string; isActive?: boolean }) {
   const { data, isLoading } = useReadFile({ path }, { query: { enabled: !!path } });
   const write = useWriteFile();
   const setTabDirty = useIdeStore(s => s.setTabDirty);
@@ -42,6 +42,13 @@ export function MonacoEditor({ path }: { path: string }) {
       registerCompletionProviders(monaco as any);
     }
   }, [monaco]);
+
+  // Re-layout when tab becomes active (visibility was hidden, now visible)
+  useEffect(() => {
+    if (isActive && editorRef.current) {
+      setTimeout(() => editorRef.current?.layout(), 0);
+    }
+  }, [isActive]);
 
   const handleMount = (editor: any, monacoInstance: any) => {
     editorRef.current = editor;

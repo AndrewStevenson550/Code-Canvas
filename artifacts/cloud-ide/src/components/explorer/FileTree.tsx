@@ -159,7 +159,7 @@ function TreeNode({
 }: { 
   node: FileNode; 
   level: number; 
-  onOpen: (path: string, name: string) => void;
+  onOpen: (path: string, name: string, preview?: boolean) => void;
   activePath: string | null;
   onContextMenuAction: (type: 'new-file' | 'new-folder' | 'rename' | 'delete', path: string) => void;
 }) {
@@ -178,7 +178,10 @@ function TreeNode({
           style={{ paddingLeft: `${level * 12 + 8}px` }}
           onClick={() => {
             if (isDir) setIsOpen(!isOpen);
-            else onOpen(node.path, node.name);
+            else onOpen(node.path, node.name, true); // single-click = preview
+          }}
+          onDoubleClick={() => {
+            if (!isDir) onOpen(node.path, node.name, false); // double-click = permanent
           }}
         >
           {isDir ? (
