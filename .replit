@@ -1,4 +1,4 @@
-modules = ["nodejs-24", "python-3.12", "rust-stable", "go-1.25", "java-graalvm22.3", "php-8.4", "ruby-3.2", "dart-3.10", "r-4.5", "zig-0.11", "dotnet-9.0"]
+modules = ["nodejs-24", "python-3.12", "rust-stable", "go-1.25", "java-graalvm22.3", "php-8.4", "ruby-3.2", "dart-3.10", "r-4.5", "zig-0.11", "dotnet-9.0", "swift-5.8"]
 
 [[artifacts]]
 id = "artifacts/api-server"
@@ -24,3 +24,7 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[nix]
+channel = "stable-25_05"
+packages = ["kotlin", "scala", "sqlite"]
